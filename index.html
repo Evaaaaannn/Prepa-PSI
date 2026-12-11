@@ -280,7 +280,7 @@
             <h2>📥 Importer le cours de l'IA</h2>
             <div class="bulk-info">
                 Collez ici le bloc de texte généré par l'IA. <br>
-                Formats acceptés : <code>Chapitre | Question | Réponse | Mini-cours | Fausse 1 | Fausse 2 | Type</code> ou avec <code>Fausse 3</code> avant le type.<br><small>Type (facultatif) : <b>Définition</b>, <b>Proposition</b> ou <b>Méthode</b>. S'il est absent, l'appli le devine d'après la question ; tu peux le corriger dans « Gérer ».</small>
+                Formats acceptés : <code>Chapitre | Question | Réponse | Mini-cours | Fausse 1 | Fausse 2 | Type</code> ou avec <code>Fausse 3</code> avant le type.<br><small>Type (facultatif) : <b>Définition</b>, <b>Proposition</b>, <b>Théorème</b> ou <b>Méthode</b>. S'il est absent, l'appli le devine d'après la question ; tu peux le corriger dans « Gérer ».</small>
             </div>
             <textarea id="bulk-text" class="form-control" style="min-height: 200px;" placeholder="Collez le code ici..."></textarea>
             <button class="btn btn-primary" onclick="addBulkCards()" style="margin-top: 10px;">Intégrer les nouvelles cartes</button>
@@ -849,7 +849,12 @@
             if (/proposition|lemme|corollaire|propri[ée]t[ée]|[ée]nonc|formule|in[ée]galit[ée]|crit[èe]re|caract[ée]ris|r[èe]gle|condition (n[ée]cessaire|suffisante)|relation|identit[ée]|d[ée]veloppement limit/i.test(q)) return 'prop';
             return 'autre';
         }
-        function cardType(c) { return TYPES[c.type] ? c.type : guessType(c); }
+        function cardType(c) {
+            // Un théorème explicitement nommé dans la question doit apparaître dans le filtre Théorèmes,
+            // même si une ancienne importation lui a attribué le type générique « proposition ».
+            if (/th[ée]or[èe]me/i.test(c.q || '')) return 'theo';
+            return TYPES[c.type] ? c.type : guessType(c);
+        }
         function normType(t) {
             if (!t) return undefined;
             if (/d[ée]f/i.test(t)) return 'def';
