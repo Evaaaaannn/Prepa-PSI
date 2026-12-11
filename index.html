@@ -813,6 +813,7 @@
         const TYPES = {
             def:   { label:'Définition',  plural:'Définitions',  icon:'📘' },
             prop:  { label:'Proposition', plural:'Propositions', icon:'📐' },
+            theo:  { label:'Théorème',    plural:'Théorèmes',    icon:'📜' },
             meth:  { label:'Méthode',     plural:'Méthodes',     icon:'🛠️' },
             autre: { label:'Autre',       plural:'Autres',       icon:'📝' }
         };
@@ -821,7 +822,8 @@
             const q = (c.q || '');
             if (/m[ée]thode|comment\s+(?!s'appelle|note|d[ée]finit|appelle)|proc[ée]d(er|ure)|technique|algorithme|strat[ée]gie|[ée]tapes?\b|astuce|r[ée]flexe|que (faire|fait-on)|pour (calculer|d[ée]montrer|montrer|prouver|r[ée]soudre|d[ée]terminer|[ée]tudier|trouver)/i.test(q)) return 'meth';
             if (/d[ée]finition|d[ée]finir|d[ée]fini(t|e)\b|qu'appelle|on appelle|qu'est-ce qu|que signifie|que veut dire|notion de|d[ée]signe|se note|notation/i.test(q)) return 'def';
-            if (/proposition|th[ée]or[èe]me|lemme|corollaire|propri[ée]t[ée]|[ée]nonc|formule|in[ée]galit[ée]|crit[èe]re|caract[ée]ris|r[èe]gle|condition (n[ée]cessaire|suffisante)|relation|identit[ée]|d[ée]veloppement limit/i.test(q)) return 'prop';
+            if (/th[ée]or[èe]me/i.test(q)) return 'theo';
+            if (/proposition|lemme|corollaire|propri[ée]t[ée]|[ée]nonc|formule|in[ée]galit[ée]|crit[èe]re|caract[ée]ris|r[èe]gle|condition (n[ée]cessaire|suffisante)|relation|identit[ée]|d[ée]veloppement limit/i.test(q)) return 'prop';
             return 'autre';
         }
         function cardType(c) { return TYPES[c.type] ? c.type : guessType(c); }
@@ -829,7 +831,8 @@
             if (!t) return undefined;
             if (/d[ée]f/i.test(t)) return 'def';
             if (/m[ée]th/i.test(t)) return 'meth';
-            if (/prop|th[ée]or|lemme|corol|propri/i.test(t)) return 'prop';
+            if (/th[ée]or/i.test(t)) return 'theo';
+            if (/prop|lemme|corol|propri/i.test(t)) return 'prop';
             if (/autre/i.test(t)) return 'autre';
             return undefined;
         }
@@ -847,7 +850,7 @@
 
         function renderTypePicker() {
             const f = getTypeFilter();
-            const counts = { def:0, prop:0, meth:0, autre:0 };
+            const counts = { def:0, prop:0, theo:0, meth:0, autre:0 };
             Object.values(deckData).forEach(c => counts[cardType(c)]++);
             const save = (set) => {
                 if (set.size === Object.keys(TYPES).length) set.clear();
