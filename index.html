@@ -770,14 +770,37 @@
             document.getElementById('stat-due').innerText = due;
             document.getElementById('stat-new').innerText = nev;
 
-            let chapListHTML = '';
-            let sortedChaps = Object.keys(dueByChap).sort();
-            sortedChaps.forEach(chap => {
-                if(dueByChap[chap] > 0) {
-                    chapListHTML += `<div class="list-item"><span>${chap}</span> <span class="score-badge score-bad">${dueByChap[chap]} à revoir</span></div>`;
-                }
-            });
-            document.getElementById('due-by-chapter-list').innerHTML = chapListHTML || "<p style='color:#10b981; font-weight:bold;'>Tout est à jour, bravo ! 🎉</p>";
+            const dueList = document.getElementById('due-by-chapter-list');
+            dueList.innerHTML = '';
+            const allChapters = [...new Set(Object.values(deckData).map(c => c.cat))].sort();
+            if (allChapters.length === 0) {
+                dueList.innerHTML = "<p style='color:#10b981; font-weight:bold;'>Aucun chapitre pour le moment.</p>";
+            } else {
+                allChapters.forEach(chap => {
+                    const row = document.createElement('div');
+                    row.className = 'list-item';
+                    const name = document.createElement('span');
+                    name.textContent = chap;
+                    const actions = document.createElement('span');
+                    actions.style.display = 'flex';
+                    actions.style.alignItems = 'center';
+                    actions.style.gap = '8px';
+                    const dueCount = dueByChap[chap] || 0;
+                    const badge = document.createElement('span');
+                    badge.className = dueCount > 0 ? 'score-badge score-bad' : 'score-badge';
+                    badge.textContent = dueCount > 0 ? dueCount + ' à revoir' : 'À jour';
+                    const reviewBtn = document.createElement('button');
+                    reviewBtn.type = 'button';
+                    reviewBtn.className = 'course-manage';
+                    reviewBtn.textContent = '↻ Réviser';
+                    reviewBtn.onclick = () => startSession('specific', chap);
+                    actions.appendChild(badge);
+                    actions.appendChild(reviewBtn);
+                    row.appendChild(name);
+                    row.appendChild(actions);
+                    dueList.appendChild(row);
+                });
+            }
             renderChapterPicker();
         }
 
