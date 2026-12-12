@@ -589,6 +589,9 @@
         const CITE_RE = /([ \t]*)\[\s*cite(?:_start|_end)?\s*(?::[^\]]*)?\]/gi;
         function repairLaTeX(t) {
             if (typeof t !== 'string') return t;
+            // Commandes de doubles crochets non définies par défaut dans MathJax.
+            t = t.replace(/\\llbracket/g, '\\lbrack\\!\\lbrack')
+                 .replace(/\\rrbracket/g, '\\rbrack\\!\\rbrack');
             // Les normes \|x\| sont parfois importées sans délimiteurs mathématiques.
             return t.replace(/\\\|([^|\n]+)\\\|/g, (match, inner, offset, whole) => {
                 const before = whole.slice(0, offset);
@@ -601,7 +604,6 @@
                 return (openDollar || openParen) ? match : '$' + match + '$';
             });
         }
-
         function cleanText(t) {
             if (typeof t !== 'string') return t;
             const cleaned = t.replace(CITE_RE, (m, ws, off, str) => {
@@ -1017,6 +1019,14 @@
             window.scrollTo(0, 0);
         }
 
+        function setCourseRichText(element, value) {
+            // N'autorise que le gras Markdown ; tout le reste est échappé pour éviter l'injection HTML.
+            const escaped = String(value || '').replace(/[&<>"]/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'
+            })[ch]);
+            element.innerHTML = escaped.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        }
+
         function renderCourse() {
             const box = document.getElementById('course-content');
             const q = document.getElementById('course-search').value.trim().toLowerCase();
@@ -1037,12 +1047,12 @@
                 }
                 groups[cat].forEach(c => {
                     const item = document.createElement('div'); item.className = 'course-item';
-                    const topic = document.createElement('div'); topic.className = 'course-topic'; topic.textContent = c.q;
-                    const key = document.createElement('div'); key.className = 'course-key'; key.textContent = c.a;
+                    const topic = document.createElement('div'); topic.className = 'course-topic'; setCourseRichText(topic, c.q);
+                    const key = document.createElement('div'); key.className = 'course-key'; setCourseRichText(key, c.a);
                     item.appendChild(tbadge(c)); item.appendChild(topic); item.appendChild(key);
                     if (c.expl) {
                         const ex = document.createElement('div'); ex.className = 'course-expl';
-                        ex.textContent = '💡 ' + c.expl;
+                        setCourseRichText(ex, '💡 ' + c.expl);
                         item.appendChild(ex);
                     }
                     box.appendChild(item);
